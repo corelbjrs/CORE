@@ -11,15 +11,17 @@
         </div>
     @endif --}}
     <div class="flex flex-col justify-between items-center">
-        @if ($errors->any())
-            @error('contact')
-                <h2 class="text-1xl font-semibold text-red-600">* {{ $message }}</h2>
-            @enderror
+        @if ($errors->has('mobile_no') || $errors->has('town') || $errors->has('brgy'))
+            {{-- This shows if any of the three fields fail validation --}}
+            <h2 class="text-1xl font-semibold text-red-600">
+                * Please check your details. Some required fields are missing.
+            </h2>
         @else
-            <h2 class="text-1xl font-semibold text-blue-700">Weew! Address confirmed. Alright, let's go to your other details. What is your gender?</h2>
+            <h2 class="text-1xl italic text-blue-700">
+                Weew! Address confirmed. Alright, let's go to your contact details. Don't worry! Your information is safe with us.
+            </h2>
         @endif
     </div>
-
 
 </div>
 <form action="{{ route('contact.update', $user->idno) }}" method="POST">
@@ -30,13 +32,13 @@
     <div class="flex flex-col gap-4">
 
         <div class="flex flex-col">
-            <label for="mobile_no" class="mb-2 text-sm font-medium text-gray-700">Contact Number</label>
+            <label for="mobile_no" class="mb-2 text-sm font-medium text-gray-700">Contact Number <span class="text-red-700">*</span></label>
             <input type="text" name="mobile_no" id="mobile_no" value="{{ old('mobile_no', $user->mobile_no) }}" class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
             @error('mobile_no')
                 <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
             @enderror
         </div>
-    
+
         <div class="flex flex-col">
             <label for="email" class="mb-2 text-sm font-medium text-gray-700">Email Address</label>
             <input type="email" name="email" id="email" value="{{ old('email', $user->email) }}" disabled class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
@@ -44,7 +46,7 @@
                 <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
             @enderror
         </div>
-        
+
         <div class="flex flex-col">
             <label for="tel_no" class="mb-2 text-sm font-medium text-gray-700">Telephone</label>
             <input type="text" name="tel_no" id="tel_no" value="{{ old('tel_no', $user->tel_no) }}" class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
@@ -52,7 +54,7 @@
                 <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
             @enderror
         </div>
-        
+
 
     </div>
   </div>

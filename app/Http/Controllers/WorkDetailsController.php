@@ -26,6 +26,7 @@ class WorkDetailsController extends Controller
     public function store(StoreWorkDetailsRequest $request)
     {
         $idno = auth()->user()->idno;
+        $validatedData = $request->validated();
 
         // 1. Create the work details record as usual
         WorkDetails::create(array_merge($request->validated(), ['idno' => $idno]));
@@ -76,6 +77,9 @@ class WorkDetailsController extends Controller
         // ]);
 
         $validatedData = $request->validated();
+        if (($validatedData['professional_level'] ?? null) === null) {
+            return redirect()->route('professional.index')->with('error', 'Please select your professional level.');
+        }
         $professional_level = WorkDetails::where('idno', $idno)->firstOrFail();
         $professional_level->update($validatedData);
         return redirect()->route('status.index')->with('success', 'User details saved successfully.');
@@ -207,6 +211,9 @@ class WorkDetailsController extends Controller
         // ]);
 
         $validatedData = $request->validated();
+        if (($validatedData['ofw'] ?? null) === null) {
+            return redirect()->route('ofw.index')->with('error', 'Please select your OFW status.');
+        }
         $ofw = WorkDetails::where('idno', $idno)->firstOrFail();
         $ofw->update($validatedData);
         return redirect()->route('fourps.index')->with('success', 'User details saved successfully.');
@@ -220,6 +227,9 @@ class WorkDetailsController extends Controller
         // ]);
 
         $validatedData = $request->validated();
+        if (($validatedData['fourps'] ?? null) === null) {
+            return redirect()->route('fourps.index')->with('error', 'Please select your 4Ps status.');
+        }
         $fourps = WorkDetails::where('idno', $idno)->firstOrFail();
         $fourps->update($validatedData);
         return redirect()->route('prefocc.index')->with('success', 'User details saved successfully.');
@@ -236,6 +246,10 @@ class WorkDetailsController extends Controller
      */
     public function prefocc(UpdateWorkDetailsRequest $request)
     {
+        $validatedData = $request->validated();
+        if (($validatedData['pref_occ'] ?? null) === null) {
+            return redirect()->route('prefocc.index')->with('error', 'Please select your preferred occupation type.');
+        }
         $idno = auth()->user()->idno;
         WorkDetails::where('idno', $idno)->update($request->validated());
         return redirect()->route('distance.index')->with('success', 'Job preference saved successfully.');
@@ -255,6 +269,9 @@ class WorkDetailsController extends Controller
 
         //with coordinates
         $validatedData = $request->validated();
+        if (($validatedData['work_location'] ?? null) === null) {
+            return redirect()->route('distance.index')->with('error', 'Please select your preferred work location.');
+        }
         $jobPreference = WorkDetails::where('idno', $idno)->firstOrFail();
         $jobPreference->fill($validatedData);
 

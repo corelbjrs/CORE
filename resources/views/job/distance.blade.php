@@ -1,20 +1,20 @@
 <x-app-layout>
 <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex flex-col justify-between items-center mb-6">
-    @if (session('error'))
-        <!-- Displays the redirect()->with('error', ...) message -->
-        <h2 class="text-1xl font-semibold text-red-600">* {{ session('error') }}</h2>
-
-    @elseif ($errors->any())
-        <!-- Displays specific validation errors if they exist -->
-        @error('exploring_job')
-            <h2 class="text-1xl font-semibold text-red-600">* {{ $message }}</h2>
-        @enderror
-
-    @else
-        <!-- Default heading when there are no errors -->
-        <h2 class="text-1xl font-semibold text-blue-700">Prefered Work Location</h2>
-    @endif
+        @if (session('error'))
+            <h2 class="text-1xl font-semibold text-red-600">
+                {{ session('error') }}
+            </h2>
+        @elseif ($errors->has('employment_status') )
+            {{-- This shows if any of the three fields fail validation --}}
+            <h2 class="text-1xl font-semibold text-red-600">
+                * Please check your details. Some required fields are missing.
+            </h2>
+        @else
+            <h2 class="text-center italic text-blue-700">
+                Preferred Work Location
+            </h2>
+        @endif
 </div>
     <div class="bg-white shadow-sm border border-gray-200 rounded-xl overflow-hidden">
         <div class="p-6">
@@ -25,7 +25,7 @@
 
                 <div>
                     <label class="cursor-pointer bg-white ">
-                        <input type="radio" class="peer sr-only" name="work_location" value="Local" required/>
+                        <input type="radio" class="peer sr-only" name="work_location" value="Local" />
 
                         <div class="w-full max-w-xl rounded-t-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
                             <div class="flex flex-col gap-1">
@@ -44,7 +44,7 @@
                                     <div>
                                         <label for="province" class="block text-sm font-medium text-gray-700 mb-1 mt-3">Province <span class="text-red-700">*</span></label>
                                         <select id="province" name="province"
-                                        class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('province') border-red-500 @enderror" required>
+                                        class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('province') border-red-500 @enderror" >
                                             <option value="" >Select Province</option>
                                         </select>
                                     </div>
@@ -110,7 +110,7 @@
                         </div>
                     </label>
                     <label class="cursor-pointer bg-white ">
-                        <input type="radio" class="peer sr-only" name="work_location" value="Overseas" required/>
+                        <input type="radio" class="peer sr-only" name="work_location" value="Overseas" />
 
                         <div class="w-full max-w-xl rounded-t-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
                             <div class="flex flex-col gap-1">

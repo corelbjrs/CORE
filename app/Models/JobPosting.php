@@ -62,4 +62,9 @@ class JobPosting extends Model
                     ->withPivot('status')
                     ->withTimestamps();
     }
+    public function employer()
+    {
+        // foreign key on JobPosting is 'idno', primary/owner key on Employer is 'idno'
+        return $this->belongsTo(Employer::class, 'idno', 'idno');
+    }
 }

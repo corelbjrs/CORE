@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('idno'); // Foreign identifier to user
             $table->string('educ_level'); // e.g., 'bachelor', 'vocational', 'associate', 'master'
-            $table->string('school');
+            $table->string('school')->nullable(); // School name can be nullable
             $table->string('course_name');
-            $table->year('year_graduated');
+            $table->year('year_graduated')->nullable(); // Year graduated can be nullable
             $table->text('skills')->nullable(); // Saved skills array as comma-separated or text
             $table->timestamps();
 

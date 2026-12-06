@@ -1,12 +1,19 @@
 <x-app-layout>
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex flex-col justify-between items-center mb-6">
-        @if ($errors->any())
-            @error('job_history')
-                <h2 class="text-1xl font-semibold text-red-600">* {{ $message }}</h2>
-            @enderror
+        @if (session('error'))
+            <h2 class="text-1xl font-semibold text-red-600">
+                {{ session('error') }}
+            </h2>
+        @elseif ($errors->has('employment_status') )
+            {{-- This shows if any of the three fields fail validation --}}
+            <h2 class="text-1xl font-semibold text-red-600">
+                * Please check your details. Some required fields are missing.
+            </h2>
         @else
-            <h2 class="text-1xl font-semibold text-blue-700">Are you an OFW?</h2>
+            <h2 class="text-center italic text-blue-700">
+                Are you an OFW?
+            </h2>
         @endif
     </div>
 </div>
@@ -30,7 +37,7 @@
             </div>
         </label>
         <label class="cursor-pointer bg-white ">
-            <input type="radio" class="peer sr-only" name="ofw" value="1" required/>
+            <input type="radio" class="peer sr-only" name="ofw" value="1" />
 
             <div class="w-full max-w-xl rounded-t-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
                 <div class="flex flex-col gap-1">
@@ -50,7 +57,7 @@
             </div>
         </label>
         <label class="cursor-pointer bg-white ">
-            <input type="radio" class="peer sr-only" name="ofw" value="2" required/>
+            <input type="radio" class="peer sr-only" name="ofw" value="2" />
 
             <div class="w-full max-w-xl rounded-t-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
                 <div class="flex flex-col gap-1">

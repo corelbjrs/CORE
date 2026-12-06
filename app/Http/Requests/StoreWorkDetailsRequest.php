@@ -23,7 +23,7 @@ class StoreWorkDetailsRequest extends FormRequest
     {
         return [
             'idno' => 'nullable|string|max:255',
-            'skills' => 'nullable|array',
+            'skills' => 'required|nullable|array',
         ];
     }
 }

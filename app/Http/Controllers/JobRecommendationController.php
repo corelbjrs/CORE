@@ -7,7 +7,7 @@ use App\Models\Expertise;
 use App\Models\EducationalDetail;
 use App\Models\UserDetails;
 use App\Models\WorkDetails;
-use App\Models\Employer;
+use App\Models\Announcements;
 use App\Http\Requests\StoreJobApplyRequest;
 use App\Http\Requests\StoreJobSaveRequest;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +31,7 @@ class JobRecommendationController extends Controller
             ->get();
 
         if (!$applicant) {
-            return redirect()->route('address.index')->with('error', 'Please complete your profile first.');
+            return redirect()->route('details.index')->with('error', 'Please complete your profile first.');
         }
         if (!$educational) {
             return redirect()->route('background.index')->with('error', 'Please complete your educational profile first.');
@@ -39,12 +39,12 @@ class JobRecommendationController extends Controller
         if (!$workDetail) {
             return redirect()->route('expertise.process')->with('error', 'Please complete your skills profile first.');
         }
-        if (is_null($workDetail->latitude) || is_null($workDetail->longitude)) {
+        if (is_null($applicant->latitude) || is_null($applicant->longitude)) {
             return redirect()->route('distance.index')->with('error', 'Please update your coordinates.');
         }
 
-        $applicantLat = $workDetail->latitude;
-        $applicantLng = $workDetail->longitude;
+        $applicantLat = $applicant->latitude;
+        $applicantLng = $applicant->longitude;
         $showAll = $request->has('show_all');
         $isSearching = !$showAll && $request->hasAny(['job_type', 'course', 'job_category', 'province', 'town']);
 
@@ -131,6 +131,8 @@ class JobRecommendationController extends Controller
         // ====================================================
         // COLUMN 2 (GREEN SECTION): COLLABORATIVE FILTERING
         // ====================================================
+        // If the user A and user B have both interacted with the same job, then recommend jobs that user B has interacted with but user A hasn't.
+        // example: user A saved job 1, user B saved job 1 and job 2. Recommend job 2 to user A.
         $collaborativeJobs = collect();
         $userIdno = Auth::user()->idno;
 
@@ -213,6 +215,7 @@ class JobRecommendationController extends Controller
             ->get();
 
         $courses = DB::table('courses')->select('display_name')->distinct()->get();
+        $announcements = Announcements::latest()->take(1)->get();
 
         return view('rec', [
             'jobs'              => $profileMatchedJobs,
@@ -221,6 +224,7 @@ class JobRecommendationController extends Controller
             'mostSavedJobs'     => $mostSavedJobs,
             'courses'           => $courses,
             'expertise'         => $expertise,
+            'announcements'     => $announcements
         ]);
     }
     public function details($job_id)
@@ -232,6 +236,7 @@ class JobRecommendationController extends Controller
         // Set fallback coordinates if the user profile doesn't exist to avoid breaks
         $applicantLat = $jobPreference->latitude;
         $applicantLng = $jobPreference->longitude;
+
         // 2. Fetch the job details while calculating the distance on the fly
         $job = JobPosting::select('job_postings.*', 'expertises.area_of_expertise')
             ->join('expertises', 'job_postings.job_category', '=', 'expertises.id')
@@ -243,8 +248,22 @@ class JobRecommendationController extends Controller
             ->where('job_postings.job_id', $job_id)
             ->firstOrFail();
 
+        $appLat = $applicant->latitude;
+        $appLng = $applicant->longitude;
+
+        // 2. Fetch the job details while calculating the distance on the fly
+        $job2 = JobPosting::select('job_postings.*', 'expertises.area_of_expertise')
+            ->join('expertises', 'job_postings.job_category', '=', 'expertises.id')
+            ->selectRaw("
+                ( 6371 * acos( cos( radians(?) ) * cos( radians( job_postings.latitude ) )
+                * cos( radians( job_postings.longitude ) - radians(?) ) + sin( radians(?) )
+                * sin( radians( job_postings.latitude ) ) ) ) AS distance
+            ", [$appLat, $appLng, $appLat])
+            ->where('job_postings.job_id', $job_id)
+            ->firstOrFail();
+
         // Return the full details view with the computed job data
-        return view('recd', compact('job'));
+        return view('recd', compact('job', 'job2'));
     }
     /**
      * Handle the user applying for/saving a job.

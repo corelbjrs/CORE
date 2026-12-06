@@ -1,16 +1,19 @@
 <x-app-layout>
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
     <div class="flex flex-col justify-between items-center">
-        @if ($errors->any())
-            @error('sex')
-                <h2 class="text-1xl font-semibold text-red-600">* {{ $message }}</h2>
-            @enderror
-            @error('civil_status')
-                <h2 class="text-1xl font-semibold text-red-600">* {{ $message }}</h2>
-            @enderror
+        @if (session('error'))
+            <h2 class="text-1xl font-semibold text-red-600">
+                {{ session('error') }}
+            </h2>
+        @elseif ($errors->has('sex') || $errors->has('civil_status'))
+            {{-- This shows if any of the three fields fail validation --}}
+            <h2 class="text-1xl font-semibold text-red-600">
+                * Please check your details. Some required fields are missing.
+            </h2>
         @else
-            <h2 class="text-1xl font-semibold text-blue-700">Weew! gender added. Now, let's go to your other details. What is your civil status?</h2>
+            <h2 class="text-1xl italic text-blue-700">
+                Nice! Your contact details have been saved securely. Now, let's proceed.
+            </h2>
         @endif
     </div>
 

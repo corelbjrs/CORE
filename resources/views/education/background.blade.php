@@ -1,18 +1,19 @@
 <x-app-layout>
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex flex-col justify-between items-center">
-        @if ($errors->any() || session('error'))
-            {{-- 1. Display your specific validation error if it exists --}}
-            @error('educational_level')
-                <h2 class="text-1xl font-semibold text-red-600">*ad {{ $message }}</h2>
-            @enderror
-
-            {{-- 2. Display the redirect flash error message --}}
-            @if (session('error'))
-                <h2 class="text-1xl font-semibold text-red-600">* {{ session('error') }}</h2>
-            @endif
+        @if (session('error'))
+            <h2 class="text-1xl font-semibold text-red-600">
+                {{ session('error') }}
+            </h2>
+        @elseif ($errors->has('educational_level') )
+            {{-- This shows if any of the three fields fail validation --}}
+            <h2 class="text-1xl font-semibold text-red-600">
+                * Please check your details. Some required fields are missing.
+            </h2>
         @else
-            <h2 class="text-1xl font-semibold text-blue-700">Great {{ $user->firstname }}! We're now in Stage 2. Let's identify your level of education.</h2>
+            <h2 class="text-1xl italic text-blue-700">
+                Great {{ $user->firstname }}! We're now in Stage 2. Let's identify your level of education.
+            </h2>
         @endif
     </div>
 </div>

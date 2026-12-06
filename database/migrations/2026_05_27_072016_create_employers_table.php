@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('idno')->unique();
             $table->string('email',50)->unique();
             $table->string('company_name',50);
-            $table->string('type_of_business',1)->nullable();
+            $table->string('type_of_business',50)->nullable();
             $table->string('province', 20)->nullable();
             $table->string('town', 20)->nullable();
             $table->string('brgy', 20)->nullable();

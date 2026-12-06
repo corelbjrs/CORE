@@ -12,14 +12,18 @@
         </div>
     @endif --}}
     <div class="flex flex-col justify-between items-center">
-        @if ($errors->has('firstname') || $errors->has('lastname') || $errors->has('date_of_birth'))
+        @if (session('error'))
+            <h2 class="text-1xl font-semibold text-red-600">
+                {{ session('error') }}
+            </h2>
+        @elseif ($errors->has('firstname') || $errors->has('lastname') || $errors->has('date_of_birth'))
             {{-- This shows if any of the three fields fail validation --}}
             <h2 class="text-1xl font-semibold text-red-600">
                 * Please check your details. Some required fields are missing.
             </h2>
         @else
-            <h2 class="text-1xl font-semibold text-blue-700">
-                Weew! Address confirmed. Alright, let's go to your other details. What is your sex?
+            <h2 class="text-1xl italic text-blue-700">
+                Good day! To create your CV, please provide your personal details below. Fields marked with an asterisk <span class="text-red-700">(*)</span> are required.
             </h2>
         @endif
     </div>

@@ -20,7 +20,7 @@ use App\Http\Controllers\UserAboutController;
 use App\Http\Controllers\UserAddressController;
 use App\Http\Controllers\UserCivilController;
 use App\Http\Controllers\UserDetailsController;
-use App\Http\Controllers\UserContactController;
+use App\Http\Controllers\UserJobStatController;
 use App\Http\Controllers\UserSexController;
 use App\Http\Controllers\WorkDetailsController;
 use Illuminate\Support\Facades\Route;
@@ -89,6 +89,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/app/profile', [UserDetailsController::class, 'profile'])->name('profile');
     Route::post('/app/profile/{idno}', [UserDetailsController::class, 'course_skills'])->name('course_skills');
+
+    Route::get('/app/jobstat', [UserJobStatController::class, 'index'])->name('jobstat.index');
 
     /* --- Education & Work Background --- */
     Route::get('/education', [EducationalController::class, 'index'])->name('background.index');
@@ -166,6 +168,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/adtv/loj/{job_id}', [AdminAccountController::class, 'jobDetails'])->name('jobDetails');
     Route::get('/adtv/loa/{job_id}', [AdminAccountController::class, 'jobApplicants'])->name('jobApplicants');
     Route::get('/adtv/appl/{idno}/{job_id}', [AdminAccountController::class, 'applProfile'])->name('applProfile');
+    Route::get('/adtv/posta', [AdminAccountController::class, 'post_ann'])->name('post_ann');
+    Route::post('/adtv/posta', [AdminAccountController::class, 'add_ann'])->name('add_ann');
+    Route::get('/adtv/la', [AdminAccountController::class, 'list_ann'])->name('list_ann');
+    Route::get('/adtv/lad/{id}', [AdminAccountController::class, 'announcementDetails'])->name('announcementDetails');
 
 
     /* --- Admin Reports & LMI Analysis --- */

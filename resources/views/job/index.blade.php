@@ -1,12 +1,19 @@
 <x-app-layout>
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex flex-col justify-between items-center">
-        @if ($errors->any())
-            @error('job_history')
-                <h2 class="text-1xl font-semibold text-red-600">* {{ $message }}</h2>
-            @enderror
+        @if (session('error'))
+            <h2 class="text-1xl font-semibold text-red-600">
+                {{ session('error') }}
+            </h2>
+        @elseif ($errors->has('employment_status') )
+            {{-- This shows if any of the three fields fail validation --}}
+            <h2 class="text-1xl font-semibold text-red-600">
+                * Please check your details. Some required fields are missing.
+            </h2>
         @else
-            <h2 class="text-1xl font-semibold text-blue-700">Your current employment status.</h2>
+            <h2 class="text-center italic text-blue-700">
+                Your current employment status.
+            </h2>
         @endif
     </div>
 </div>
@@ -20,7 +27,7 @@
                 <div class="bg-white shadow-sm border border-gray-200 rounded-xl overflow-hidden">
                     <div class="p-6">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Employment Status </label>
-                    <select name="employment_status" x-model="status" class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                    <select name="employment_status" x-model="status" class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" required>
                         <option value=""></option>
                         <option value="1">Employed</option>
                         <option value="0">Unemployed</option>

@@ -16,7 +16,7 @@
                     <th class="p-3 border-r border-gray-400 text-center w-16">NO.</th>
                     <th class="p-3 border-r border-gray-400 min-w-[250px] text-center">NAME OF APPLICANT</th>
                     <th class="p-3 border-r border-gray-400 min-w-[250px] text-center">PLACED/HIRED AS (OCCUPATION)</th>
-                    <th class="p-3 text-center w-32">SEX</th>
+                    <th class="p-3 border-r border-gray-400 min-w-[250px] text-center">COMPANY NAME</th>
                 </tr>
             </thead>
 
@@ -35,8 +35,8 @@
                             {{ $applicant->placed_as }}
                         </td>
 
-                        <td class="p-2 text-center text-gray-700">
-                            {{ $applicant->sex }}
+                        <td class="p-2 border-r border-gray-300 uppercase text-gray-700 pl-4">
+                            {{ $applicant->company_name }}
                         </td>
                     </tr>
                 @empty

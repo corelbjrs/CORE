@@ -11,13 +11,17 @@
         </div>
     @endif --}}
     <div class="flex flex-col justify-between items-center">
-        @if ($errors->has('province') || $errors->has('town') || $errors->has('brgy'))
+        @if (session('error'))
+            <h2 class="text-1xl font-semibold text-red-600">
+                {{ session('error') }}
+            </h2>
+        @elseif ($errors->has('province') || $errors->has('town') || $errors->has('brgy'))
             {{-- This shows if any of the three fields fail validation --}}
             <h2 class="text-1xl font-semibold text-red-600">
                 * Please check your details. Some required fields are missing.
             </h2>
         @else
-            <h2 class="text-1xl font-semibold text-blue-700">
+            <h2 class="text-1xl italic text-blue-700">
                 Yaayks! Your date of birth has been verified. Now, let's proceed to your present address. Don't worry, your data will be keep safely.
             </h2>
         @endif

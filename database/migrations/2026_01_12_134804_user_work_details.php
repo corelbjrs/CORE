@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('work_details', function (Blueprint $table) {
             $table->id();
             $table->string('idno')->unique();
-            $table->json('skills')->nullable();
+            $table->json('skills');
             // professional level: 0=entry_level; 1=junior; 2=mid_level; 3=senior; 4=managerial
-            $table->string('professional_level', 1)->nullable();
+            $table->string('professional_level', 1);
             // employment status: 1=employed; 0=unemployed
             $table->string('employment_status', 1)->nullable();
             // employment type: 1=wage; 2=self
@@ -37,8 +37,8 @@ return new class extends Migration
             $table->string('work_location', 8)->nullable();
             $table->string('province', 50)->nullable();
             $table->string('town', 50)->nullable();
-            $table->decimal('latitude', 10, 7);
-            $table->decimal('longitude', 10, 7);
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
             $table->string('specific_location', 60)->nullable();
             $table->string('job_roles',1)->nullable();
             $table->json('job_shift')->nullable();

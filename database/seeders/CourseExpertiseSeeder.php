@@ -44,7 +44,7 @@ class CourseExpertiseSeeder extends Seeder
                 ],
                 'courses' => [
                     'vocational' => [
-                        'Computer Systems Servicing (CSS)' => ['css', 'computer systems servicing', 'computer hardware and software'],
+                        'Computer Systems Servicing (CSS)' => ['css', 'computer systems servicing1', 'computer hardware and software'],
                         'Visual Graphic Design (VGD)'      => ['vgd', 'visual graphic design', 'graphic design'],
                         'Illustration'                     => ['illustration', 'illustrator', 'digital art'],
                         'Animation'                        => ['animation', '2d animation', '3d animation', 'animator'],
@@ -57,14 +57,14 @@ class CourseExpertiseSeeder extends Seeder
                         'Associate in Network Administration' => ['associate network administration', 'computer networking diploma'],
                         'Associate in Software Development' => ['associate software development', 'programming diploma', 'web development'],
                         'Associate of Science in Data Analytics' => ['associate data analytics', 'data science diploma'],
-                        'Diploma in Computer Systems Servicing' => ['css', 'computer systems servicing', 'hardware troubleshooting'],
+                        'Diploma in Computer Systems Servicing' => ['css2', 'computer systems servicing2', 'hardware troubleshooting'],
                     ],
                     'bachelor' => [
                         'Bachelor of Science in Information Technology' => ['bsit', 'information technology'],
                         'Bachelor of Science in Computer Science' => ['bscs', 'computer science'],
                         'Bachelor of Science in Information Systems' => ['bsis', 'information systems'],
-                        'Bachelor of Science in Entertainment and Multimedia Computing' => ['bsemc', 'multimedia arts', 'animation', 'game development'],
-                        'Bachelor of Science in Cybersecurity' => ['bsc', 'cybersecurity', 'information security'],
+                        'Bachelor of Science in Entertainment and Multimedia Computing' => ['bsemc', 'multimedia arts', 'animations', 'game development'],
+                        'Bachelor of Science in Cybersecurity' => ['bsc', 'cybersecurity', 'information security2'],
                         'Bachelor of Science in Data Science' => ['bsds', 'data science', 'data analytics']
                     ]
                 ]
@@ -177,7 +177,7 @@ class CourseExpertiseSeeder extends Seeder
                         'Diploma in Culinary Arts' => ['diploma culinary', 'culinary techniques', 'menu planning'],
                         'Associate in Commercial Cookery' => ['commercial cookery', 'culinary operations management', 'culinary cost control'],
                         'Diploma in Baking and Pastry Arts' => ['pastry and baking', 'baking arts', 'baking diploma'],
-                        'Certificate in Tour Guiding Services' => ['tour guiding', 'travel services', 'guiding certificate'],
+                        'Certificate in Tour Guiding Services' => ['tour guiding2', 'travel services', 'guiding certificate'],
                         'Certificate in Food and Beverage Services' => ['f&b service', 'food beverage service', 'beverage management'],
                     ]
                 ]

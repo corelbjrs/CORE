@@ -22,6 +22,15 @@ use App\Http\Requests\UpdateUserCivilRequest;
 
 class UserDetailsController extends Controller
 {
+    public function index()
+    {
+        $applicant = UserDetails::where('idno', Auth::user()->idno)->first();
+        if (!$applicant) {
+            return redirect()->route('details.index')->with('error', 'Please complete your profile first.');
+        }
+        $user = User::where('email', auth()->user()->email)->first();
+        return view('app.details', compact('user'));
+    }
     public function contact()
     {
         // return view('user.sex');
@@ -38,6 +47,11 @@ class UserDetailsController extends Controller
     }
     public function profile()
     {
+        $applicant = UserDetails::where('idno', Auth::user()->idno)->first();
+        if (!$applicant) {
+            return redirect()->route('details.index')->with('error', 'Please complete your profile first.');
+        }
+
         $user = UserDetails::where('idno', auth()->user()->idno)->first();
         $userB = DB::table('user_details')
         ->leftJoin('barangays', 'user_details.brgy', '=', 'barangays.id') // adjust primary key column if needed

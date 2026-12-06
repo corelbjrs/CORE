@@ -21,8 +21,8 @@
                 <thead>
                     <tr class="bg-orange-50/40 border-b border-gray-100 text-[11px] font-bold tracking-wider text-amber-900 uppercase">
                         <th class="py-4 px-6 w-16">No.</th>
-                        <th class="py-4 px-6">Job Title</th>
-                        <th class="py-4 px-6">Job ID</th>
+                        <th class="py-4 px-6">Company</th>
+                        <th class="py-4 px-6">Job</th>
                         <th class="py-4 px-6">Category</th>
                         <th class="py-4 px-6">Location</th>
                         <th class="py-4 px-6 text-right">Action</th>
@@ -36,10 +36,10 @@
                                 {{ $index + 1 }}
                             </td>
                             <td class="py-4 px-6 font-semibold text-gray-900">
-                                {{ $job->job_title }}
+                                {{ $job->employer->company_name ?? 'N/A' }}
                             </td>
-                            <td class="py-4 px-6 text-gray-500 font-mono">
-                                {{ $job->job_id }}
+                            <td class="py-4 px-6 font-semibold text-gray-900 font-mono">
+                                {{ $job->job_title }}
                             </td>
                             <td class="py-4 px-6 text-gray-600">
                                 {{ $job->job_category }}

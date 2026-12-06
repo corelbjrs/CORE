@@ -204,12 +204,14 @@ class AdminDashboardController extends Controller
             // Joining job_postings to get the job title
             // NOTE: Change 'job_id' if your foreign key column has a different name (e.g., 'job_posting_id')
             ->join('job_postings', 'job_interviewees.job_id', '=', 'job_postings.job_id')
+            ->join('employers', 'job_postings.idno', '=', 'employers.idno')
             ->select([
                 // Concatenating fields into a single uppercase format: "LASTNAME, FIRSTNAME MIDDLENAME EXT"
                 DB::raw("UPPER(CONCAT(user_details.lastname, ', ', user_details.firstname, ' ', COALESCE(user_details.middlename, ''), ' ', COALESCE(user_details.ext, ''))) as name"),
                 'user_details.sex',
                 // Retrieving the actual job title from the job_postings table
-                'job_postings.job_title as placed_as'
+                'job_postings.job_title as placed_as',
+                'employers.company_name as company_name'
             ])
             ->whereIn('job_interviewees.status', ['placed', 'hired'])
             ->get();

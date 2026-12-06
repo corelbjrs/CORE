@@ -239,51 +239,7 @@
                 </div>
             @endif
 
-            <!-- 2. NEWLY ADDED JOBS (PURPLE SECTION) -->
-            @if(isset($newlyAddedJobs) && !$newlyAddedJobs->isEmpty())
-                <div>
-                    <div class="mb-4 pb-2 border-b-2 border-purple-400">
-                        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-                            <span class="h-3 w-3 rounded-full bg-purple-500 flex-shrink-0"></span>
-                            Newly Added Jobs
-                        </h2>
-                        <p class="text-xs text-gray-500">Latest job postings updated recently.</p>
-                    </div>
-
-                    <div class="space-y-4">
-                        @foreach($newlyAddedJobs as $job)
-                            <div class="bg-white border-l-4 border-purple-400 border-t border-r border-b  rounded-r-xl p-4 shadow-sm hover:shadow transition">
-                                <div class="flex justify-between items-start gap-2 mb-1">
-                                    <h3 class="text-base font-semibold text-gray-900 leading-snug truncate">{{ $job->job_title }}</h3>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 flex-shrink-0">
-                                        New
-                                    </span>
-                                </div>
-
-                                <p class="text-xs font-medium text-gray-600 mb-1 truncate">{{ $job->company_name ?? 'N/A' }}</p>
-
-                                <p class="text-xs text-gray-500 line-clamp-2 mb-2">
-                                    {{ !empty($job->job_summary) ? trim(strip_tags(html_entity_decode($job->job_summary))) : 'GENERAL' }}
-                                </p>
-
-                                <div class="text-xs text-gray-500 space-y-0.5">
-                                    <div><span class="font-medium text-gray-700">Type:</span> {{ $job->job_type }}</div>
-                                    <div class="truncate"><span class="font-medium text-gray-700">Location:</span> {{ $job->town }}, {{ $job->province }}</div>
-                                </div>
-
-                                <div class="mt-3 pt-2 border-t border-gray-100 flex justify-between items-center text-xs">
-                                    <span class="text-purple-600 font-medium">{{ \Carbon\Carbon::parse($job->created_at)->diffForHumans() }}</span>
-                                    <a href="/recd/{{ $job->job_id }}" class="font-semibold text-purple-600 hover:text-purple-800">
-                                        View &rarr;
-                                    </a>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            <!-- 3. MOST SAVED JOBS (AMBER SECTION) -->
+            <!-- 2. MOST SAVED JOBS (AMBER SECTION) -->
             @if(isset($mostSavedJobs) && !$mostSavedJobs->isEmpty())
                 <div>
                     <div class="mb-4 pb-2 border-b-2 border-amber-400">
@@ -323,6 +279,50 @@
                                 <div class="mt-3 pt-2 border-t border-gray-100 flex justify-between items-center text-xs">
                                     <span class="text-gray-400">{{ \Carbon\Carbon::parse($job->created_at)->diffForHumans() }}</span>
                                     <a href="/recd/{{ $job->job_id }}" class="font-semibold text-amber-600 hover:text-amber-800">
+                                        View &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <!-- 3. NEWLY ADDED JOBS (PURPLE SECTION) -->
+            @if(isset($newlyAddedJobs) && !$newlyAddedJobs->isEmpty())
+                <div>
+                    <div class="mb-4 pb-2 border-b-2 border-purple-400">
+                        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                            <span class="h-3 w-3 rounded-full bg-purple-500 flex-shrink-0"></span>
+                            Newly Added Jobs
+                        </h2>
+                        <p class="text-xs text-gray-500">Latest job postings updated recently.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        @foreach($newlyAddedJobs as $job)
+                            <div class="bg-white border-l-4 border-purple-400 border-t border-r border-b  rounded-r-xl p-4 shadow-sm hover:shadow transition">
+                                <div class="flex justify-between items-start gap-2 mb-1">
+                                    <h3 class="text-base font-semibold text-gray-900 leading-snug truncate">{{ $job->job_title }}</h3>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 flex-shrink-0">
+                                        New
+                                    </span>
+                                </div>
+
+                                <p class="text-xs font-medium text-gray-600 mb-1 truncate">{{ $job->company_name ?? 'N/A' }}</p>
+
+                                <p class="text-xs text-gray-500 line-clamp-2 mb-2">
+                                    {{ !empty($job->job_summary) ? trim(strip_tags(html_entity_decode($job->job_summary))) : 'GENERAL' }}
+                                </p>
+
+                                <div class="text-xs text-gray-500 space-y-0.5">
+                                    <div><span class="font-medium text-gray-700">Type:</span> {{ $job->job_type }}</div>
+                                    <div class="truncate"><span class="font-medium text-gray-700">Location:</span> {{ $job->town }}, {{ $job->province }}</div>
+                                </div>
+
+                                <div class="mt-3 pt-2 border-t border-gray-100 flex justify-between items-center text-xs">
+                                    <span class="text-purple-600 font-medium">{{ \Carbon\Carbon::parse($job->created_at)->diffForHumans() }}</span>
+                                    <a href="/recd/{{ $job->job_id }}" class="font-semibold text-purple-600 hover:text-purple-800">
                                         View &rarr;
                                     </a>
                                 </div>

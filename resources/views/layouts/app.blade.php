@@ -74,6 +74,9 @@
                             <a href="{{ route('listJobs') }}" class="flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                                 Job List
                             </a>
+                            <a href="{{ route('list_ann') }}" class="flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                Announcement List
+                            </a>
                             <a href="{{ route('rp2') }}" class="flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                                 LMI Statistical Analysis
                             </a>

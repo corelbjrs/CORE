@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 use App\Models\Educational;
 use App\Models\EducationalDetail;
@@ -19,6 +21,11 @@ class EducationalController extends Controller
      */
     public function index()
     {
+        $applicant = UserDetails::where('idno', Auth::user()->idno)->first();
+        if (!$applicant) {
+            return redirect()->route('details.index')->with('error', 'Please complete your profile first.');
+        }
+
         // return view('education.background');
         $user = User::where('idno', auth()->user()->idno)->first();
 

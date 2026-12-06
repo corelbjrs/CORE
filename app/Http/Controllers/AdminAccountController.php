@@ -17,6 +17,8 @@ use App\Models\JobPosting;
 use App\Models\JobApplication;
 use App\Models\EducationalDetail;
 use App\Models\Barangay;
+use App\Models\Announcements;
+use App\Http\Requests\StoreAnnouncementRequest;
 
 class AdminAccountController extends Controller
 {
@@ -215,7 +217,7 @@ class AdminAccountController extends Controller
     public function listJobs()
     {
         // Fetch all job postings sorted by newest
-        $jobs = JobPosting::orderBy('created_at', 'desc')->get();
+        $jobs = JobPosting::with('employer')->orderBy('created_at', 'desc')->get();
 
         // Get total count for the upper badge indicator
         $totalJobs = $jobs->count();
@@ -250,5 +252,35 @@ class AdminAccountController extends Controller
         $educationalDetails = EducationalDetail::where('idno', $idno)->get();
 
         return view('adtv.appl', compact('application', 'user', 'userDetails', 'educationalDetails'));
+    }
+    public function post_ann()
+    {
+        $user = User::where('idno', auth()->user()->idno)->first();
+        return view('adtv.posta', compact('user'));
+    }
+    public function add_ann(StoreAnnouncementRequest $request)
+    {
+        $user = User::where('email', auth()->user()->email)->first();
+        Announcements::create(array_merge($request->validated(), [
+            'idno' => $user->idno,
+        ]));
+
+        return redirect()->route('list_ann')->with('success', 'Announcement details saved successfully.');
+    }
+    public function list_ann()
+    {
+
+        $announcements = Announcements::orderBy('created_at', 'desc')->get()
+        ->map(function ($announcement) {
+            $announcement->details = Str::limit(strip_tags($announcement->details), 80);
+            return $announcement;
+        });
+        $totalAnnouncements = $announcements->count();
+        return view('adtv.la', compact('announcements', 'totalAnnouncements'));
+    }
+    public function announcementDetails($id)
+    {
+        $announcement = Announcements::where('id', $id)->firstOrFail();
+        return view('adtv.lad', compact('announcement'));
     }
 }

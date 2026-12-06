@@ -2,13 +2,21 @@
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <div class="flex flex-col justify-between items-center">
-        @if ($errors->any())
-            @error('professional_level')
-                <h2 class="text-1xl font-semibold text-red-600">* {{ $message }}</h2>
-            @enderror
+        @if (session('error'))
+            <h2 class="text-1xl font-semibold text-red-600">
+                {{ session('error') }}
+            </h2>
+        @elseif ($errors->has('employment_status') )
+            {{-- This shows if any of the three fields fail validation --}}
+            <h2 class="text-1xl font-semibold text-red-600">
+                * Please check your details. Some required fields are missing.
+            </h2>
         @else
-            <h2 class="text-1xl font-semibold text-blue-700">What's your current professional level?</h2>
+            <h2 class="text-center italic text-blue-700">
+                What's your current professional level?
+            </h2>
         @endif
+
     </div>
 </div>
 <form action="{{ route('exp.store', $user->idno) }}" method="POST">
@@ -18,7 +26,7 @@
   <div class="mx-auto w-full max-w-md px-6">
     <div class="flex flex-col gap-4">
         <label class="cursor-pointer">
-            <input type="radio" class="peer sr-only" name="professional_level" value="0" required/>
+            <input type="radio" class="peer sr-only" name="professional_level" value="0" />
             <div class="w-full max-w-xl rounded-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
             <div class="flex flex-col gap-1">
                 <div class="flex items-center justify-between">
@@ -31,7 +39,7 @@
             </div>
         </label>
         <label class="cursor-pointer">
-            <input type="radio" class="peer sr-only" name="professional_level" value="1" required/>
+            <input type="radio" class="peer sr-only" name="professional_level" value="1" />
             <div class="w-full max-w-xl rounded-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
             <div class="flex flex-col gap-1">
                 <div class="flex items-center justify-between">
@@ -44,7 +52,7 @@
             </div>
         </label>
         <label class="cursor-pointer">
-            <input type="radio" class="peer sr-only" name="professional_level" value="2" required/>
+            <input type="radio" class="peer sr-only" name="professional_level" value="2" />
             <div class="w-full max-w-xl rounded-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
             <div class="flex flex-col gap-1">
                 <div class="flex items-center justify-between">
@@ -57,7 +65,7 @@
             </div>
         </label>
         <label class="cursor-pointer">
-            <input type="radio" class="peer sr-only" name="professional_level" value="3" required/>
+            <input type="radio" class="peer sr-only" name="professional_level" value="3" />
             <div class="w-full max-w-xl rounded-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
             <div class="flex flex-col gap-1">
                 <div class="flex items-center justify-between">
@@ -70,7 +78,7 @@
             </div>
         </label>
         <label class="cursor-pointer">
-            <input type="radio" class="peer sr-only" name="professional_level" value="4" required/>
+            <input type="radio" class="peer sr-only" name="professional_level" value="4" />
             <div class="w-full max-w-xl rounded-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
             <div class="flex flex-col gap-1">
                 <div class="flex items-center justify-between">

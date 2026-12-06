@@ -31,6 +31,12 @@
                         <x-nav-link :href="url('/rec')" :active="request()->is('rec*')">
                             {{ __('Job List') }}
                         </x-nav-link>
+                        <x-nav-link :href="url('/app/profile')" :active="request()->is('app/profile*')">
+                            {{ __('My CV') }}
+                        </x-nav-link>
+                        <x-nav-link :href="url('/app/jobstat')" :active="request()->is('app/jobstat*')">
+                            {{ __('Job Status') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -102,6 +108,12 @@
             @if(Auth::user()->usertype === 'user')
                 <x-responsive-nav-link :href="url('/rec')" :active="request()->is('rec*')">
                     {{ __('Job List') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="url('/app/profile')" :active="request()->is('app/profile*')">
+                    {{ __('My CV') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="url('/app/jobstat')" :active="request()->is('app/jobstat*')">
+                    {{ __('Job Status') }}
                 </x-responsive-nav-link>
             @endif
         </div>
