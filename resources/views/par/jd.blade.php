@@ -1,23 +1,35 @@
 <x-app-layout>
 <div class="bg-gray-100 min-h-screen p-6">
     <div class="max-w-6xl mx-auto mb-6">
-        <a href="{{ route('list_jobPosted') }}" class="text-sm font-semibold text-red-600 hover:text-red-800 transition-colors">&larr; Back to Job Postings</a>
-        <h1 class="text-3xl font-bold text-gray-900 mt-2">{{ $job->job_title }}</h1>
-        <p class="text-sm text-gray-500 font-mono mt-1">Internal Job ID: {{ $job->job_id }}</p>
+        <a href="{{ route('par.index') }}" class="text-sm font-semibold text-red-600 hover:text-red-800 transition-colors">&larr; Back to Job Postings</a>
     </div>
-
     <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
             <h2 class="text-base font-bold text-gray-900 border-b pb-2">Posting Overview</h2>
-
+            <div>
+                <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Job Title</span>
+                <span class="block text-gray-900 font-bold">{{ $job->job_title }}</span>
+                <span class="block text-gray-900">Internal Job ID: {{ $job->job_id }}</span>
+            </div>
             <div>
                 <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Category Code</span>
-                <span class="text-sm font-medium text-gray-800">{{ $job->job_category }}</span>
+                @forelse ($expertise as $item)
+                    <span class="block text-gray-900">{{ $item->area_of_expertise }}</span>
+                @empty
+                    <span class="block text-gray-500">N/A</span>
+                @endforelse
             </div>
             <div>
                 <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Employment Type</span>
-                <span class="text-sm font-medium text-gray-800">{{ $job->job_type }}</span>
+                @php
+                    $jobTypes = [
+                        1 => 'Fulltime',
+                        2 => 'Parttime',
+                        3 => 'Contract/freelance',
+                        4 => 'Temporary/Seasonal',
+                    ];
+                @endphp
+                <span class="text-sm font-medium text-gray-800">{{ $jobTypes[$job->job_type] ?? 'Unknown' }}</span>
             </div>
             <div>
                 <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Target Positions</span>

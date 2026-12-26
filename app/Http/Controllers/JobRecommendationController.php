@@ -227,42 +227,242 @@ class JobRecommendationController extends Controller
             'announcements'     => $announcements
         ]);
     }
+    public function overseas(Request $request)
+    {
+        $userIdno = Auth::user()->idno;
+
+        // 1. Fetch user and profile validation checks
+        $applicant = UserDetails::where('idno', $userIdno)->first();
+        $workDetail = WorkDetails::where('idno', $userIdno)->first();
+        $educational = DB::table('educational_details')
+            ->where('idno', $userIdno)
+            ->get();
+
+        if (!$applicant) {
+            return redirect()->route('details.index')->with('error', 'Please complete your profile first.');
+        }
+        if ($educational->isEmpty()) {
+            return redirect()->route('background.index')->with('error', 'Please complete your educational profile first.');
+        }
+        if (!$workDetail) {
+            return redirect()->route('expertise.process')->with('error', 'Please complete your skills profile first.');
+        }
+
+        // 2. Single source of truth for show-all & manual search flags
+        $showAll = $request->boolean('show_all') || $request->boolean('all');
+        $isSearching = !$showAll && (
+            $request->filled('job_type')
+            || $request->filled('skill')
+            || $request->filled('job_category')
+            || $request->filled('overseas_country')
+        );
+
+        // ====================================================
+        // COLUMN 1: PROFILE & SKILL MATCHED (SRA ONLY)
+        // ====================================================
+        $query = JobPosting::select('job_postings.*', 'employers.company_name', 'employers.company_logo')
+            ->leftJoin('employers', 'job_postings.idno', '=', 'employers.idno')
+            ->where('job_postings.rec_act', 'sra');
+
+        // Manual Search Mode
+        if ($isSearching) {
+            if ($request->filled('job_type')) {
+                $query->where('job_postings.job_type', $request->input('job_type'));
+            }
+            if ($request->filled('skill')) {
+                $searchSkill = trim($request->input('skill'));
+                $query->where('job_postings.skills_required', 'LIKE', '%' . $searchSkill . '%');
+            }
+            if ($request->filled('job_category')) {
+                $query->where('job_postings.job_category', $request->input('job_category'));
+            }
+            if ($request->filled('overseas_country')) {
+                $query->where('job_postings.overseas_country', 'LIKE', '%' . $request->input('overseas_country') . '%');
+            }
+        }
+
+        // Automatic Skill Matching (Standard Load Mode)
+        if (!$showAll && !$isSearching) {
+            // Adjust to $workDetail->skills if skills are stored on work_details instead of user_details
+            $rawSkills = $workDetail->skills ?? null;
+
+            if (is_array($rawSkills)) {
+                $applicantSkills = $rawSkills;
+            } elseif (is_string($rawSkills)) {
+                $decoded = json_decode($rawSkills, true);
+                $applicantSkills = is_array($decoded) ? $decoded : explode(',', $rawSkills);
+            } else {
+                $applicantSkills = [];
+            }
+
+            $applicantSkills = collect($applicantSkills)
+                ->map(fn ($skill) => trim((string) $skill))
+                ->filter()
+                ->unique()
+                ->values()
+                ->toArray();
+
+            if (!empty($applicantSkills)) {
+                $query->where(function ($q) use ($applicantSkills) {
+                    foreach ($applicantSkills as $skill) {
+                        $q->orWhereJsonContains('job_postings.skills_required', $skill);
+                    }
+                });
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        $profileMatchedJobs = $query->latest('job_postings.created_at')->get();
+        $column1JobIds = $profileMatchedJobs->pluck('job_id')->filter()->unique()->values()->toArray();
+        
+        // ====================================================
+        // COLUMN 2: COLLABORATIVE FILTERING (SRA ONLY)
+        // ====================================================
+        $collaborativeJobs = collect();
+
+        $savedJobIds = DB::table('job_saves')->where('user_id', $userIdno)->pluck('job_id')->toArray();
+        $interviewJobIds = DB::table('job_interviewees')->where('user_id', $userIdno)->pluck('job_id')->toArray();
+        $appliedJobIds = DB::table('job_applications')->where('user_id', $userIdno)->pluck('job_id')->toArray();
+
+        $userHistoryJobIds = array_unique(array_merge($savedJobIds, $interviewJobIds, $appliedJobIds));
+
+        if (!empty($userHistoryJobIds)) {
+        $unifiedInteractions = DB::table('job_saves')
+            ->select('user_id', 'job_id', DB::raw('1 as score'))
+            ->unionAll(DB::table('job_interviewees')->select('user_id', 'job_id', DB::raw('3 as score')))
+            ->unionAll(DB::table('job_applications')->select('user_id', 'job_id', DB::raw('5 as score')));
+
+        $recommendedItemScores = DB::table(DB::raw("({$unifiedInteractions->toSql()}) as target_history"))
+            ->mergeBindings($unifiedInteractions)
+            ->join(DB::raw("({$unifiedInteractions->toSql()}) as peer_history"), 'target_history.user_id', '=', 'peer_history.user_id')
+            ->mergeBindings($unifiedInteractions)
+            ->join('job_postings', 'peer_history.job_id', '=', 'job_postings.job_id')
+            ->where('job_postings.rec_act', 'sra')
+            ->whereIn('target_history.job_id', $userHistoryJobIds)
+            ->whereNotIn('peer_history.job_id', $userHistoryJobIds)
+            ->when(!empty($column1JobIds), fn ($q) => $q->whereNotIn('peer_history.job_id', $column1JobIds))
+            ->select('peer_history.job_id', DB::raw('SUM(peer_history.score) as co_occurrence_score'))
+            ->groupBy('peer_history.job_id')
+            ->orderByDesc('co_occurrence_score')
+            ->take(4)
+            ->pluck('job_id')
+            ->toArray();
+
+        if (!empty($recommendedItemScores)) {
+            $orderedIdsString = "'" . implode("','", $recommendedItemScores) . "'";
+
+            $collaborativeJobs = JobPosting::select('job_postings.*', 'employers.company_name', 'employers.company_logo')
+                ->leftJoin('employers', 'job_postings.idno', '=', 'employers.idno')
+                ->where('job_postings.rec_act', 'sra')
+                ->whereIn('job_postings.job_id', $recommendedItemScores)
+                ->when(!empty($column1JobIds), fn ($q) => $q->whereNotIn('job_postings.job_id', $column1JobIds))
+                ->orderByRaw("FIELD(job_postings.job_id, {$orderedIdsString})")
+                ->get();
+        }
+    }
+
+        // ====================================================
+        // NEWLY ADDED & MOST SAVED OVERSEAS JOBS (SRA ONLY)
+        // ====================================================
+        $newlyAddedJobs = JobPosting::select('job_postings.*', 'employers.company_name', 'employers.company_logo')
+        ->leftJoin('employers', 'job_postings.idno', '=', 'employers.idno')
+        ->where('job_postings.rec_act', 'sra')
+        ->where('job_postings.created_at', '>=', now()->subWeek())
+        ->when(!empty($column1JobIds), fn ($q) => $q->whereNotIn('job_postings.job_id', $column1JobIds))
+        ->latest('job_postings.created_at')
+        ->take(5)
+        ->get();
+
+    // 3. Most Saved Jobs (exclude Column 1)
+    $mostSavedRows = DB::table('job_saves')
+        ->join('job_postings', 'job_saves.job_id', '=', 'job_postings.job_id')
+        ->where('job_postings.rec_act', 'sra')
+        ->when(!empty($column1JobIds), fn ($q) => $q->whereNotIn('job_postings.job_id', $column1JobIds))
+        ->select('job_saves.job_id', DB::raw('COUNT(job_saves.id) as saves_count'))
+        ->groupBy('job_saves.job_id')
+        ->orderByDesc('saves_count')
+        ->take(5)
+        ->get();
+
+        $mostSavedJobIds = $mostSavedRows->pluck('job_id')->toArray();
+        $savesCountMap = $mostSavedRows->pluck('saves_count', 'job_id');
+
+        $mostSavedJobs = collect();
+        if (!empty($mostSavedJobIds)) {
+            $orderedSavedIds = "'" . implode("','", $mostSavedJobIds) . "'";
+            $mostSavedJobs = JobPosting::select('job_postings.*', 'employers.company_name', 'employers.company_logo')
+                ->leftJoin('employers', 'job_postings.idno', '=', 'employers.idno')
+                ->where('job_postings.rec_act', 'sra')
+                ->whereIn('job_postings.job_id', $mostSavedJobIds)
+                ->orderByRaw("FIELD(job_postings.job_id, {$orderedSavedIds})")
+                ->get()
+                ->each(function ($job) use ($savesCountMap) {
+                    $job->saves_count = $savesCountMap[$job->job_id] ?? 0;
+                });
+        }
+
+        $expertise = Expertise::orderBy('id', 'desc')
+            ->with(['courses' => fn ($q) => $q->orderBy('id', 'desc')])
+            ->get();
+
+        $courses = DB::table('courses')->select('display_name')->distinct()->get();
+        $announcements = Announcements::latest()->take(1)->get();
+
+        return view('overseas', [
+            'jobs'              => $profileMatchedJobs,
+            'collaborativeJobs' => $collaborativeJobs,
+            'newlyAddedJobs'    => $newlyAddedJobs,
+            'mostSavedJobs'     => $mostSavedJobs,
+            'courses'           => $courses,
+            'expertise'         => $expertise,
+            'announcements'     => $announcements,
+        ]);
+    }
     public function details($job_id)
     {
-        // 1. Fetch user details to get their latitude and longitude coordinates
-        $applicant = UserDetails::where('idno', Auth::user()->idno)->first();
-        $jobPreference = WorkDetails::where('idno', Auth::user()->idno)->first();
+        $idno = Auth::user()->idno;
+        $applicant = UserDetails::where('idno', $idno)->first();
+        $jobPreference = WorkDetails::where('idno', $idno)->first();
 
-        // Set fallback coordinates if the user profile doesn't exist to avoid breaks
-        $applicantLat = $jobPreference->latitude;
-        $applicantLng = $jobPreference->longitude;
-
-        // 2. Fetch the job details while calculating the distance on the fly
-        $job = JobPosting::select('job_postings.*', 'expertises.area_of_expertise')
+        $baseQuery = JobPosting::select('job_postings.*', 'expertises.area_of_expertise')
             ->join('expertises', 'job_postings.job_category', '=', 'expertises.id')
-            ->selectRaw("
-                ( 6371 * acos( cos( radians(?) ) * cos( radians( job_postings.latitude ) )
-                * cos( radians( job_postings.longitude ) - radians(?) ) + sin( radians(?) )
-                * sin( radians( job_postings.latitude ) ) ) ) AS distance
-            ", [$applicantLat, $applicantLng, $applicantLat])
-            ->where('job_postings.job_id', $job_id)
-            ->firstOrFail();
+            ->where('job_postings.job_id', $job_id);
 
-        $appLat = $applicant->latitude;
-        $appLng = $applicant->longitude;
+        $job = (clone $baseQuery)->firstOrFail();
+        $job2 = clone $job;
 
-        // 2. Fetch the job details while calculating the distance on the fly
-        $job2 = JobPosting::select('job_postings.*', 'expertises.area_of_expertise')
-            ->join('expertises', 'job_postings.job_category', '=', 'expertises.id')
-            ->selectRaw("
-                ( 6371 * acos( cos( radians(?) ) * cos( radians( job_postings.latitude ) )
-                * cos( radians( job_postings.longitude ) - radians(?) ) + sin( radians(?) )
-                * sin( radians( job_postings.latitude ) ) ) ) AS distance
-            ", [$appLat, $appLng, $appLat])
-            ->where('job_postings.job_id', $job_id)
-            ->firstOrFail();
+        if ($job->rec_act !== 'sra') {
+            $prefLat = $jobPreference?->latitude;
+            $prefLng = $jobPreference?->longitude;
+            $appLat  = $applicant?->latitude;
+            $appLng  = $applicant?->longitude;
 
-        // Return the full details view with the computed job data
+            if ($prefLat !== null && $prefLng !== null && $job->latitude !== null && $job->longitude !== null) {
+                $job = (clone $baseQuery)
+                    ->selectRaw("
+                        ( 6371 * acos(
+                            cos( radians(?) ) * cos( radians( job_postings.latitude ) )
+                            * cos( radians( job_postings.longitude ) - radians(?) )
+                            + sin( radians(?) ) * sin( radians( job_postings.latitude ) )
+                        ) ) AS distance
+                    ", [$prefLat, $prefLng, $prefLat])
+                    ->firstOrFail();
+            }
+
+            if ($appLat !== null && $appLng !== null && $job->latitude !== null && $job->longitude !== null) {
+                $job2 = (clone $baseQuery)
+                    ->selectRaw("
+                        ( 6371 * acos(
+                            cos( radians(?) ) * cos( radians( job_postings.latitude ) )
+                            * cos( radians( job_postings.longitude ) - radians(?) )
+                            + sin( radians(?) ) * sin( radians( job_postings.latitude ) )
+                        ) ) AS distance
+                    ", [$appLat, $appLng, $appLat])
+                    ->firstOrFail();
+            }
+        }
+
         return view('recd', compact('job', 'job2'));
     }
     /**

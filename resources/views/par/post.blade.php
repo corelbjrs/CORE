@@ -25,12 +25,23 @@
                     <select name="job_type"
                         class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 {{ $errors->has('job_type') ? 'border-red-500 ring-red-500' : '' }}">
                         <option value=""></option>
-                        <option value="Full Time">Full Time</option>
-                        <option value="Part Time">Part Time</option>
-                        <option value="Contract / Freelance">Contract / Freelance</option>
-                        <option value="Temporary / Seasonal">Temporary / Seasonal</option>
+                        <option value="1">Full Time</option>
+                        <option value="2">Part Time</option>
+                        <option value="3">Contract / Freelance</option>
+                        <option value="4">Temporary / Seasonal</option>
                     </select>
                     @error('job_type')
+                        <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span>
+                    @enderror
+                    <!-- overseas -->
+                    <label for="rec_act" class="block text-sm font-medium text-gray-700 mb-1 mt-3">Recruitment Activity<span class="text-red-700">*</span></label>
+                    <select id="rec_act" name="rec_act"
+                        class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 {{ $errors->has('rec_act') ? 'border-red-500 ring-red-500' : '' }}">
+                        <option value=""></option>
+                        <option value="sra" {{ old('rec_act') === 'sra' ? 'selected' : '' }}>Overseas Recruitment</option>
+                        <option value="lra" {{ old('rec_act') === 'lra' ? 'selected' : '' }}>Domestic / Local Recruitment</option>
+                    </select>
+                    @error('rec_act')
                         <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span>
                     @enderror
 
@@ -71,13 +82,29 @@
                         <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span>
                     @enderror
                 </div>
-                <div class="w-full max-w-xl rounded-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
+                <div id="country-wrapper" class="hidden w-full max-w-xl rounded-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow mt-4">
+                    <label for="overseas_country" class="block text-sm font-medium text-gray-700 mb-1">
+                        Country <span class="text-red-700">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="overseas_country"
+                        name="overseas_country"
+                        value="{{ old('overseas_country') }}"
+                        placeholder="e.g., United Arab Emirates, Japan, Canada"
+                        class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('country') border-red-500 @enderror"
+                    >
+                    @error('country')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div id="location-wrapper" class="w-full max-w-xl rounded-md bg-white p-5 text-gray-600 ring-2 ring-transparent transition-all hover:shadow peer-checked:text-sky-600 peer-checked:ring-blue-400 peer-checked:ring-offset-2">
                     <div>
                         <label for="province" class="block text-sm font-medium text-gray-700 mb-1 mt-3"><b>LOCATION OF JOB</b></label>
                         <div>
                             <label for="province" class="block text-sm font-medium text-gray-700 mb-1 mt-3">Province <span class="text-red-700">*</span></label>
                             <select id="province" name="province"
-                            class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('province') border-red-500 @enderror" required>
+                            class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('province') border-red-500 @enderror" >
                                 <option value="" >Select Province</option>
                             </select>
                         </div>
@@ -85,7 +112,7 @@
                         <div>
                             <label for="town" class="block text-sm font-medium text-gray-700 mb-1 mt-3">Town <span class="text-red-700">*</span></label>
                             <select id="town" name="town"
-                            class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('town') border-red-500 @enderror" required disabled>
+                            class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('town') border-red-500 @enderror"  disabled>
                                 <option value="">Select Town/City</option>
                             </select>
                         </div>
@@ -93,7 +120,7 @@
                         <div>
                             <label for="barangay" class="block text-sm font-medium text-gray-700 mb-1 mt-3">Barangay <span class="text-red-700">*</span></label>
                             <select id="barangay" name="barangay"
-                            class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('brgy') border-red-500 @enderror" required disabled>
+                            class="block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 @error('brgy') border-red-500 @enderror"  disabled>
                                 <option value="">Select Barangay</option>
                             </select>
                         </div>
@@ -346,7 +373,48 @@
             </div>
         </div>
     </div>
+    <script>
+        const recActSelect = document.getElementById('rec_act');
+        const locationWrapper = document.getElementById('location-wrapper');
+        const countryWrapper = document.getElementById('country-wrapper');
+        const countryInput = document.getElementById('overseas_country');
 
+        const provinceSelect = document.getElementById('province');
+        const townSelect = document.getElementById('town');
+        const barangaySelect = document.getElementById('barangay');
+
+        function toggleLocationSection() {
+            const value = recActSelect.value;
+            const isSra = value === 'sra';
+            const isLra = value === 'lra';
+
+            // Country field (SRA / Overseas)
+            countryWrapper.classList.toggle('hidden', !isSra);
+            countryInput.required = isSra;
+            countryInput.disabled = !isSra;
+            if (!isSra) {
+                countryInput.value = '';
+            }
+
+            // Local location fields (LRA / Domestic)
+            locationWrapper.classList.toggle('hidden', !isLra);
+            provinceSelect.required = isLra;
+            townSelect.required = isLra;
+            barangaySelect.required = isLra;
+            provinceSelect.disabled = !isLra;
+
+            if (!isLra) {
+                provinceSelect.value = '';
+                townSelect.innerHTML = '<option value="">Select Town/City</option>';
+                barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
+                townSelect.disabled = true;
+                barangaySelect.disabled = true;
+            }
+        }
+
+        recActSelect.addEventListener('change', toggleLocationSection);
+        toggleLocationSection();
+    </script>
     <div class="flex items-center justify-center mb-6">
         <div class="mx-auto max-w-6xl px-12">
             <div class="mt-8 flex gap-3">

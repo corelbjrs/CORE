@@ -24,12 +24,17 @@ class StoreJobPostingRequest extends FormRequest
         return [
             'job_id' => 'nullable|string|max:255',
             'job_type' => 'required|string|max:50',
+            'rec_act' => ['required', 'in:sra,lra'],
+            'overseas_country' => ['nullable', 'required_unless:rec_act,lra'],
             'job_category' => 'required|string|max:50',
             'course_id' => 'required|exists:courses,id',
             'skills_required' => 'required|array',
-            'province' => 'required|string|max:50',
-            'town' => 'required|string|max:50',
-            'barangay' => 'required|string|max:50',
+
+            // Hidden when rec_act is 'sra', required otherwise
+            'province' => ['nullable', 'required_unless:rec_act,sra', 'string'],
+            'town' => ['nullable', 'required_unless:rec_act,sra'],
+            'barangay' => ['nullable', 'required_unless:rec_act,sra'],
+
             'latitude' => 'nullable|decimal:10,7',
             'longitude' => 'nullable|decimal:10,7',
             'sex_preference' => 'required|string|max:1',

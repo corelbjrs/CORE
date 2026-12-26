@@ -131,6 +131,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/recp/jobs/{job_id}/apply', [JobRecommendationController::class, 'applyJob'])->name('jobs_apply');
     Route::put('/recp/users/{idno}/contact', [UserDetailsController::class, 'contact_details'])->name('contact_details');
 
+    Route::get('/app/overseas', [JobRecommendationController::class, 'overseas'])->name('overseas');
+
 
     /* --- Employer Portal --- */
     Route::get('/par', [JobPostingController::class, 'index'])->name('par.index');

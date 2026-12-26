@@ -42,10 +42,34 @@
     </div>
 
     <div class="grid grid-cols-2 gap-4 mb-6 text-sm text-gray-700">
-        <div><strong>Location:</strong> {{ $job->province }}, {{ $job->town }}, {{ $job->barangay }}</div>
-        <div><strong>Type:</strong> {{ $job->job_type }}</div>
-        <div><strong>Distance from your address:</strong> {{ isset($job2->distance) ? round($job2->distance, 1) : '' }} km away</div>
-        <div><strong>Distance from your work preferences:</strong> {{ round($job->distance, 1) }} km away</div>
+        @php
+            $jobTypes = [
+                1 => 'Fulltime',
+                2 => 'Parttime',
+                3 => 'Contract/freelance',
+                4 => 'Temporary/Seasonal',
+            ];
+            $isSra = $job->rec_act === 'sra';
+        @endphp
+        <div><strong>Type:</strong> {{ $jobTypes[$job->job_type] ?? 'Unknown' }}</div>
+        <div>
+            <strong>Location:</strong>
+            @if ($isSra)
+                {{ $job->overseas_country ?? 'Not Specified' }}
+            @else
+                {{ $job->province }}, {{ $job->town }}, {{ $job->barangay }}
+            @endif
+        </div>
+        @unless ($isSra)
+            <div>
+                <strong>Distance from your address:</strong>
+                {{ isset($job2->distance) ? round($job2->distance, 1) . ' km away' : 'N/A' }}
+            </div>
+            <div>
+                <strong>Distance from your work preferences:</strong>
+                {{ isset($job->distance) ? round($job->distance, 1) . ' km away' : 'N/A' }}
+            </div>
+        @endunless
         <!-- Added: Salary Display in the grid -->
         <div>
             <strong>Salary / Compensation:</strong>

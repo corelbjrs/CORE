@@ -17,9 +17,9 @@ return new class extends Migration
             $table->string('job_id', 50)->unique();
             $table->string('job_type', 1);
             $table->string('job_category', 3);
-            $table->string('course', 60)->nullable();
+            $table->json('course');
             $table->json('skills_required');
-            $table->string('job_title',50)->nullable();
+            $table->string('job_title',100)->nullable();
             $table->text('job_summary')->nullable();
             $table->text('job_description')->nullable();
             $table->text('job_requirements')->nullable();
@@ -32,6 +32,8 @@ return new class extends Migration
             $table->string('sex_preference',1);
             $table->integer('num_positions');
             $table->boolean('is_active')->default(true);
+            $table->string('rec_act', 3);
+            $table->string('overseas_country', 50)->nullable();
             $table->timestamps();
         });
     }

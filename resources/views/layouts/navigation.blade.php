@@ -37,6 +37,9 @@
                         <x-nav-link :href="url('/app/jobstat')" :active="request()->is('app/jobstat*')">
                             {{ __('Job Status') }}
                         </x-nav-link>
+                        <x-nav-link :href="url('/app/overseas')" :active="request()->is('app/overseas*')">
+                            {{ __('Overseas Jobs') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -114,6 +117,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="url('/app/jobstat')" :active="request()->is('app/jobstat*')">
                     {{ __('Job Status') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="url('/app/overseas')" :active="request()->is('app/overseas*')">
+                    {{ __('Overseas Jobs') }}
                 </x-responsive-nav-link>
             @endif
         </div>

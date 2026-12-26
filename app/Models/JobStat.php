@@ -13,4 +13,6 @@ class JobStat extends Model
         'employment_status',
         'feedback',
     ];
+
+    protected $table = 'jobstat';
 }

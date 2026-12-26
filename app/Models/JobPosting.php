@@ -43,10 +43,13 @@ class JobPosting extends Model
         'sex_preference',
         'num_positions',
         'is_active',
+        'rec_act',
+        'overseas_country',
         'flag_count'
     ];
 
     protected $casts = [
+        'course' => 'array',
         'skills_required' => 'array',
     ];
 

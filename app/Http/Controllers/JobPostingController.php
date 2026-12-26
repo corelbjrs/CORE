@@ -21,8 +21,10 @@ class JobPostingController extends Controller
     public function index()
     {
         $user = User::where('idno', auth()->user()->idno)->first();
-        $expertise = Expertise::all();
         $jobs = JobPosting::where('idno', $user->idno)->latest()->get();
+
+        $categoryIds = $jobs->pluck('job_category')->filter()->unique();
+        $expertise = Expertise::whereIn('id', $categoryIds)->latest()->get();
 
         // FIX: Redirect to the SHOW route, passing the 'code'
         return view('par.lj', compact('user', 'expertise', 'jobs'));
@@ -242,9 +244,20 @@ class JobPostingController extends Controller
     }
     public function parJobDetails($job_id)
     {
+        $idno = auth()->user()->idno;
         $jobApp = JobApplication::where('job_id', $job_id)->count();
-        $job = JobPosting::where('job_id', $job_id)->firstOrFail();
-        return view('par.jd', compact('job','jobApp'));
+
+        // Single JobPosting model for the view heading/details
+        $job = JobPosting::where('job_id', $job_id)
+            ->where('idno', $idno) // remove if other users can view this job's details
+            ->firstOrFail();
+
+        // Separate collection for deriving expertise categories
+        $jobs = JobPosting::where('idno', $idno)->latest()->get();
+        $categoryIds = $jobs->pluck('job_category')->filter()->unique();
+        $expertise = Expertise::whereIn('id', $categoryIds)->latest()->get();
+
+        return view('par.jd', compact('job', 'jobApp', 'expertise'));
     }
     public function parListApp($job_id)
     {

@@ -64,8 +64,23 @@
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-4 text-gray-600">
-                                        <span class="block text-gray-900">{{ $job->job_category }}</span>
-                                        <span class="text-xs text-gray-500 font-medium">{{ $job->job_type }}</span>
+                                        @forelse ($expertise as $item)
+                                            <span class="block text-gray-900">{{ $item->area_of_expertise }}</span>
+                                        @empty
+                                            <span class="block text-gray-500">N/A</span>
+                                        @endforelse
+                                        @php
+                                            $jobTypes = [
+                                                1 => 'Full Time',
+                                                2 => 'Part Time',
+                                                3 => 'Contract / Freelance',
+                                                4 => 'Temporary / Seasonal',
+                                            ];
+                                        @endphp
+
+                                        <span class="text-xs text-gray-500 font-medium">
+                                            {{ $jobTypes[(int) $job->job_type] ?? ($job->job_type ?: 'N/A') }}
+                                        </span>
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-4 text-center">
