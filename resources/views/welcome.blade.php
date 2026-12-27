@@ -91,7 +91,7 @@
                                 <strong class="font-semibold text-[#1b1b18] dark:text-[#EDEDEC] block mb-0.5">For Job Seekers:</strong>
                                 Discover location-based job openings and apply directly online.
                             </p>
-                        </div>       
+                        </div>
 
                         <!-- For Employers & Admins -->
                         <div class="p-3.5 rounded-lg bg-[#f8fafc] dark:bg-[#1f1f1e] border border-[#e2e8f0] dark:border-[#2a2a28]">

@@ -1,7 +1,15 @@
 <x-app-layout>
+@php
+$jobTypes = [
+    1 => 'Fulltime',
+    2 => 'Parttime',
+    3 => 'Contract/freelance',
+    4 => 'Temporary/Seasonal',
+];
+@endphp
 <div class="bg-gray-100 min-h-screen p-6">
     <div class="max-w-6xl mx-auto mb-6">
-        <a href="{{ redirect()->back() }}" class="text-sm font-semibold text-red-600 hover:text-red-800 transition-colors">&larr; Back to Job Postings</a>
+        <a href="{{ route('listJobs') }}" class="text-sm font-semibold text-red-600 hover:text-red-800 transition-colors">&larr; Back to Job Postings</a>
         <h1 class="text-3xl font-bold text-gray-900 mt-2">{{ $job->job_title }}</h1>
         <p class="text-sm text-gray-500 font-mono mt-1">Internal Job ID: {{ $job->job_id }}</p>
     </div>
@@ -13,11 +21,13 @@
 
             <div>
                 <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Category Code</span>
-                <span class="text-sm font-medium text-gray-800">{{ $job->job_category }}</span>
+                <span class="text-sm font-medium text-gray-800">
+                    {{ $expertise[$job->job_category] ?? 'Unknown' }}
+                </span>
             </div>
             <div>
                 <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Employment Type</span>
-                <span class="text-sm font-medium text-gray-800">{{ $job->job_type }}</span>
+                <span class="text-sm font-medium text-gray-800">{{ $jobTypes[$job->job_type] ?? $job->job_type }}</span>
             </div>
             <div>
                 <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Target Positions</span>
@@ -25,7 +35,13 @@
             </div>
             <div>
                 <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Assigned Region / Location</span>
-                <span class="text-sm font-medium text-gray-800">{{ $job->barangay }}, {{ $job->town }}, {{ $job->province }}</span>
+                <span class="text-sm font-medium text-gray-800">
+                    @if (strtolower((string) $job->rec_act) === 'sra')
+                        {{ $job->overseas_country ?? 'Not Specified' }}
+                    @else
+                        {{ collect([$job->barangay, $job->town, $job->province])->filter()->implode(', ') ?: 'Not Specified' }}
+                    @endif
+                </span>
             </div>
             <!-- Added: Salary / Compensation Display -->
             <div>

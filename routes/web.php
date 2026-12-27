@@ -43,6 +43,11 @@ Route::get('/public', [PublicJobController::class, 'index'])->name('public.jobs'
 Route::get('/publicShow/{id}', [PublicJobController::class, 'show'])->name('public.show');
 Route::get('/jobs/{id}', [PublicJobController::class, 'show'])->name('jobs.show');
 
+
+/* --- Public APIs / Location Helpers ---d */
+Route::get('/api/provinces', [LocationController::class, 'getProvinces']);
+Route::get('/api/towns', [LocationController::class, 'getTowns']);
+Route::get('/api/barangays', [LocationController::class, 'getBarangays']);
 /*
 |--------------------------------------------------------------------------
 | Onboarding & Welcome Views (Verified Users)
@@ -55,7 +60,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('welcome3', fn () => view('welcome3'))->name('welcome3');
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
 });
-
 /*
 |--------------------------------------------------------------------------
 | Authenticated User Routes
@@ -153,10 +157,6 @@ Route::middleware('auth')->group(function () {
     // Dynamic Helper APIs
     Route::get('/get-skills/{expertiseId}', [JobPostingController::class, 'getSkillsByExpertise']);
     Route::get('/get-courses/{expertiseId}', [EmployerController::class, 'getCourses']);
-    /* --- Public APIs / Location Helpers ---d */
-    Route::get('/api/provinces', [LocationController::class, 'getProvinces']);
-    Route::get('/api/towns', [LocationController::class, 'getTowns']);
-    Route::get('/api/barangays', [LocationController::class, 'getBarangays']);
 
 
     /* --- Admin & PESO Management --- */

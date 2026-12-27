@@ -16,7 +16,7 @@ use App\Models\Employer;
 use App\Models\JobPosting;
 use App\Models\JobApplication;
 use App\Models\EducationalDetail;
-use App\Models\Barangay;
+use App\Models\Expertise;
 use App\Models\Announcements;
 use App\Http\Requests\StoreAnnouncementRequest;
 
@@ -229,8 +229,9 @@ class AdminAccountController extends Controller
     {
         $jobApp = JobApplication::where('job_id', $job_id)->count();
         $job = JobPosting::where('job_id', $job_id)->firstOrFail();
+        $expertise = Expertise::pluck('area_of_expertise', 'id'); // or ->keyBy('id')
 
-        return view('adtv.lojd', compact('job', 'jobApp'));
+        return view('adtv.lojd', compact('job', 'jobApp', 'expertise'));
     }
     public function jobApplicants($job_id)
     {
